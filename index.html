@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <title>تعلّم قراءة الساعة</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --brand:#0ea5e9;
+      --brand2:#22c55e;
+      --ink:#0f172a;
+      --muted:#64748b;
+      --bg:#f6f8fc;
+      --card:#ffffff;
+      --shadow: 0 14px 36px rgba(2,8,23,.10);
+      --radius:18px;
+    }
+    *{ box-sizing:border-box; font-family:"Tajawal",system-ui,-apple-system,Segoe UI,Arial; }
+    body{
+      margin:0;
+      background:
+        radial-gradient(1000px 650px at 18% 10%, rgba(14,165,233,.18), transparent 60%),
+        radial-gradient(1000px 650px at 82% 18%, rgba(34,197,94,.15), transparent 58%),
+        linear-gradient(180deg, #ffffff, var(--bg));
+      color:var(--ink);
+    }
+    .wrap{ max-width:980px; margin:22px auto; padding:0 16px 96px; }
+
+    .top{
+      padding:16px 16px; border-radius:var(--radius);
+      background:linear-gradient(135deg, rgba(14,165,233,.14), rgba(34,197,94,.12));
+      border:1px solid rgba(2,8,23,.06);
+      box-shadow: 0 10px 26px rgba(2,8,23,.06);
+      display:flex; gap:14px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    }
+    .brandbox{ display:flex; gap:12px; align-items:center; }
+    .logo{
+      width:56px; height:56px; border-radius:16px;
+      object-fit:contain;
+      background:#fff;
+      border:1px solid rgba(2,8,23,.08);
+      box-shadow: var(--shadow);
+      padding:6px;
+      flex:0 0 auto;
+    }
+    h1{ font-size:20px; margin:0 0 4px; font-weight:900; }
+    .sub{ margin:0; color:var(--muted); font-size:14px; line-height:1.7; }
+
+    .card{
+      margin-top:16px;
+      background:var(--card); border-radius:var(--radius);
+      border:1px solid rgba(2,8,23,.06); box-shadow:var(--shadow);
+      padding:16px;
+    }
+
+    .grid{
+      display:grid; grid-template-columns: 1fr 1fr; gap:16px; align-items:start;
+    }
+    @media (max-width: 900px){ .grid{ grid-template-columns:1fr; } }
+
+    .clock{
+      width:360px; height:360px; border-radius:50%;
+      margin:0 auto;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255,255,255,.95), rgba(255,255,255,.55)),
+        linear-gradient(180deg, #ffffff, #f7fbff);
+      border: 12px solid rgba(14,165,233,.18);
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    @media (max-width: 520px){ .clock{ width:310px; height:310px; } }
+
+    .ticks{
+      position:absolute; inset:0;
+      background: repeating-conic-gradient(from -90deg, rgba(2,8,23,.20) 0deg 1deg, transparent 1deg 6deg);
+      mask: radial-gradient(circle at center, transparent 0 74%, black 74% 100%);
+      opacity:.33;
+    }
+    .numbers{ position:absolute; inset:0; }
+    .num{
+      position:absolute; width:36px; height:36px; border-radius:12px;
+      display:grid; place-items:center;
+      font-weight:900; color:rgba(2,8,23,.72);
+      transform: translate(-50%,-50%);
+      user-select:none;
+    }
+
+    .hand{
+      position:absolute;
+      left:50%; top:50%;
+      transform-origin: 50% 100%;
+      border-radius:999px;
+      box-shadow: 0 6px 12px rgba(2,8,23,.12);
+    }
+    .hand.hour{
+      width:12px; height:110px;
+      background: linear-gradient(180deg, rgba(15,23,42,.95), rgba(15,23,42,.65));
+    }
+    .hand.minute{
+      width:9px; height:150px;
+      background: linear-gradient(180deg, rgba(14,165,233,.95), rgba(34,197,94,.75));
+    }
+    .center-dot{
+      position:absolute; left:50%; top:50%;
+      width:18px; height:18px; border-radius:50%;
+      transform: translate(-50%,-50%);
+      background: linear-gradient(135deg, var(--brand), var(--brand2));
+      border:3px solid white;
+      box-shadow: 0 10px 18px rgba(14,165,233,.18);
+      z-index:4;
+    }
+
+    .panel{ display:grid; gap:12px; }
+    .box{
+      background: rgba(2,8,23,.03);
+      border: 1px dashed rgba(2,8,23,.18);
+      padding:12px; border-radius:16px;
+    }
+    .label{ font-weight:900; font-size:13px; margin:0 0 8px; color:rgba(2,8,23,.75); }
+
+    .digital{
+      display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    }
+    .time{
+      font-size:34px; font-weight:900; letter-spacing:.5px;
+      background: rgba(2,8,23,.04);
+      border:1px solid rgba(2,8,23,.06);
+      padding:10px 14px; border-radius:16px;
+      min-width: 160px;
+      text-align:center;
+    }
+    .hint{ color:var(--muted); font-size:13px; line-height:1.8; font-weight:700; }
+
+    .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media (max-width: 520px){ .grid2{ grid-template-columns:1fr; } }
+
+    .btn{
+      border:none; cursor:pointer; border-radius:14px; padding:12px 12px;
+      font-weight:900;
+      background:linear-gradient(135deg, var(--brand), var(--brand2));
+      color:white;
+      box-shadow: 0 12px 20px rgba(14,165,233,.16);
+      transition: transform .12s ease;
+    }
+    .btn:hover{ transform: translateY(-1px); }
+    .btn.ghost{
+      background:#fff; color:var(--ink);
+      border:1px solid rgba(2,8,23,.12); box-shadow:none;
+    }
+
+    .seg{ display:flex; gap:8px; flex-wrap:wrap; }
+    .chip{
+      border:1px solid rgba(2,8,23,.12);
+      background:#fff;
+      padding:8px 10px;
+      border-radius:999px;
+      cursor:pointer;
+      font-weight:900;
+      font-size:13px;
+    }
+    .chip.active{
+      background:linear-gradient(135deg, rgba(14,165,233,.14), rgba(34,197,94,.12));
+      border-color: rgba(14,165,233,.35);
+    }
+
+    footer{
+      position:fixed; left:0; right:0; bottom:0;
+      background: rgba(255,255,255,.88);
+      border-top: 1px solid rgba(2,8,23,.08);
+      backdrop-filter: blur(10px);
+      padding:10px 14px;
+      display:flex; gap:10px; justify-content:center; align-items:center; flex-wrap:wrap;
+      font-size:13px; color:rgba(2,8,23,.70);
+      z-index: 10;
+      text-align:center;
+    }
+    footer b{ color:rgba(2,8,23,.88); }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brandbox">
+        <img class="logo" src="./assets/logo.jpg" alt="الشعار" />
+        <div>
+          <h1>تعلّم قراءة الساعة</h1>
+          <p class="sub">غيّر العقارب بالأزرار، وستظهر قراءة الوقت فورًا بالأرقام العربية + قراءة لفظية مبسطة.</p>
+        </div>
+      </div>
+      <div class="hint">العقرب الطويل = الدقائق • القصير = الساعات</div>
+    </div>
+
+    <div class="card">
+      <div class="grid">
+        <div>
+          <div class="clock" id="clock">
+            <div class="ticks"></div>
+            <div class="numbers" id="clockNumbers"></div>
+            <div class="hand hour" id="hourHand"></div>
+            <div class="hand minute" id="minuteHand"></div>
+            <div class="center-dot"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="box">
+            <div class="label">الوقت الحالي</div>
+            <div class="digital">
+              <div class="time" id="digitalTime">٠٠:٠٠</div>
+              <button class="btn ghost" id="resetBtn">إعادة ضبط</button>
+            </div>
+            <div class="hint" id="readingText" style="margin-top:10px;">—</div>
+          </div>
+
+          <div class="box">
+            <div class="label">دقة تحريك الدقائق</div>
+            <div class="seg" id="stepSeg">
+              <button class="chip" data-step="60">٦٠</button>
+              <button class="chip" data-step="30">٣٠</button>
+              <button class="chip active" data-step="15">١٥</button>
+              <button class="chip" data-step="5">٥</button>
+              <button class="chip" data-step="1">١</button>
+            </div>
+            <div class="hint" style="margin-top:8px;">اختر كم دقيقة تزيد/تنقص عند الضغط على (+ دقائق) أو (− دقائق).</div>
+          </div>
+
+          <div class="grid2">
+            <button class="btn ghost" id="hourDown">− ساعة</button>
+            <button class="btn ghost" id="hourUp">+ ساعة</button>
+          </div>
+
+          <div class="grid2">
+            <button class="btn" id="minDown">− دقائق</button>
+            <button class="btn" id="minUp">+ دقائق</button>
+          </div>
+
+          <div class="box">
+            <div class="label">تلميح سريع</div>
+            <div class="hint">
+              • عندما تكون الدقائق ٠٠ نقول: “تمامًا”.<br>
+              • ١٥ = “والربع”، ٣٠ = “والنصف”، ٤٥ = “إلا الربع”.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <b>أ/ فاطمة هزازي ,ملتقى معلمي ومعلمات الرياضيات , ملتقى التعليم التفاعلي</b>
+  </footer>
+
+<script>
+  const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+  const toArabicDigits = (s) => String(s).replace(/\d/g, d => AR_DIGITS[d]);
+  const pad2 = (n) => String(n).padStart(2,"0");
+  const clampHour12 = (h) => { let x = h % 12; if (x === 0) x = 12; return x; };
+
+  const el = (id) => document.getElementById(id);
+  const hourHand = el("hourHand");
+  const minuteHand = el("minuteHand");
+  const digitalTime = el("digitalTime");
+  const readingText = el("readingText");
+  const stepSeg = el("stepSeg");
+
+  const state = { hour: 12, minute: 0, step: 15 };
+
+  function buildNumbers(){
+    const cont = el("clockNumbers");
+    cont.innerHTML = "";
+    const clock = el("clock");
+    const rect = clock.getBoundingClientRect();
+    const size = Math.min(rect.width, rect.height);
+    const center = size/2;
+    const r = size * 0.38;
+
+    for(let i=1;i<=12;i++){
+      const div = document.createElement("div");
+      div.className = "num";
+      div.textContent = toArabicDigits(i);
+      const angle = (i * 30 - 90) * Math.PI / 180;
+      const x = center + r * Math.cos(angle);
+      const y = center + r * Math.sin(angle);
+      div.style.left = x + "px";
+      div.style.top  = y + "px";
+      cont.appendChild(div);
+    }
+  }
+
+  function formatDigital(h, m){
+    return toArabicDigits(`${pad2(h)}:${pad2(m)}`);
+  }
+
+  function getReading(h, m){
+    const hh = clampHour12(h);
+    if(m === 45){
+      const next = clampHour12(hh + 1);
+      return `الساعة ${toArabicDigits(next)} إلا الربع`;
+    }
+    if(m === 0) return `الساعة ${toArabicDigits(hh)} تمامًا`;
+    if(m === 15) return `الساعة ${toArabicDigits(hh)} والربع`;
+    if(m === 30) return `الساعة ${toArabicDigits(hh)} والنصف`;
+    return `الساعة ${toArabicDigits(hh)} و${toArabicDigits(m)} دقيقة`;
+  }
+
+  function updateClock(){
+    const h = clampHour12(state.hour);
+    const m = state.minute;
+
+    const hourAngle = (h % 12) * 30 + (m/60) * 30;
+    const minAngle = m * 6;
+
+    hourHand.style.transform   = `translate(-50%,-100%) rotate(${hourAngle}deg)`;
+    minuteHand.style.transform = `translate(-50%,-100%) rotate(${minAngle}deg)`;
+
+    digitalTime.textContent = formatDigital(h, m);
+    readingText.textContent = getReading(h, m);
+  }
+
+  function hourInc(){ state.hour = clampHour12(state.hour + 1); updateClock(); }
+  function hourDec(){ state.hour = clampHour12(state.hour - 1); updateClock(); }
+
+  function minuteInc(){ state.minute = (state.minute + state.step) % 60; updateClock(); }
+  function minuteDec(){ state.minute = (state.minute - state.step + 60) % 60; updateClock(); }
+
+  function resetAll(){ state.hour = 12; state.minute = 0; updateClock(); }
+
+  stepSeg.addEventListener("click", (e) => {
+    const btn = e.target.closest(".chip");
+    if(!btn) return;
+    state.step = Number(btn.dataset.step);
+    [...stepSeg.querySelectorAll(".chip")].forEach(x => x.classList.remove("active"));
+    btn.classList.add("active");
+  });
+
+  el("hourUp").addEventListener("click", hourInc);
+  el("hourDown").addEventListener("click", hourDec);
+  el("minUp").addEventListener("click", minuteInc);
+  el("minDown").addEventListener("click", minuteDec);
+  el("resetBtn").addEventListener("click", resetAll);
+
+  window.addEventListener("resize", () => setTimeout(buildNumbers, 60));
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(buildNumbers, 50);
+    updateClock();
+  });
+</script>
+</body>
+</html>
